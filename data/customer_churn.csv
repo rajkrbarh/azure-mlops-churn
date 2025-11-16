@@ -1,0 +1,4 @@
+customerID,tenure,monthlyCharges,totalCharges,contractType,paymentMethod,churn
+C001,12,70.35,840.4,Month-to-month,Credit Card,0
+C002,1,99.65,99.65,Month-to-month,Electronic Check,1
+C003,24,49.85,1196.4,Two year,Bank Transfer,0

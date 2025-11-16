@@ -1,0 +1,12 @@
+# Placeholder AML pipeline definition (for reference) - in practice build with Azure ML SDK / CLI
+pipeline:
+  name: churn-training-pipeline
+  steps:
+    - name: preprocess
+      type: PythonScriptStep
+      script: src/preprocess.py
+    - name: train
+      type: PythonScriptStep
+      script: src/train.py
+    - name: register
+      type: RegisterModelStep

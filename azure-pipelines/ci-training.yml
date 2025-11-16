@@ -1,0 +1,37 @@
+trigger:
+  branches:
+    include: [ main ]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  pythonVersion: '3.10'
+  amlWorkspace: '<<AML_WORKSPACE>>'    # replace
+  resourceGroup: '<<RESOURCE_GROUP>>'  # replace
+  subscriptionId: '<<SUBSCRIPTION_ID>>' # replace
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '$(pythonVersion)'
+
+- script: |
+    python -m pip install --upgrade pip
+    pip install -r src/requirements.txt
+  displayName: 'Install dependencies'
+
+- script: |
+    python src/train.py --data-path data/customer_churn.csv --output-dir outputs
+  displayName: 'Run training script (local)'
+
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: '<<SERVICE_CONNECTION>>' # replace with Azure DevOps service connection
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az extension add -n ml -y || true
+      az ml workspace show -n $(amlWorkspace) -g $(resourceGroup) --subscription $(subscriptionId)
+      az ml model register -n churn-model --path outputs/model.pkl -g $(resourceGroup) -w $(amlWorkspace)
+  displayName: 'Register model in Azure ML'

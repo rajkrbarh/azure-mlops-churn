@@ -1,0 +1,24 @@
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  acrName: '<<ACR_NAME>>'          # replace
+  imageTag: 'churnmodel:$(Build.BuildId)'
+  amlWorkspace: '<<AML_WORKSPACE>>'    # replace
+  resourceGroup: '<<RESOURCE_GROUP>>'  # replace
+
+steps:
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: '<<SERVICE_CONNECTION>>' # replace
+    scriptType: bash
+    inlineScript: |
+      az extension add -n ml -y || true
+      az ml model download -n churn-model --version latest -w $(amlWorkspace) -g $(resourceGroup) -p model
+      # build and push Docker image to ACR
+      az acr build -t $(imageTag) -r <<ACR_NAME_PLACEHOLDER>> .
+      # deploy container as ACI for testing (example)
+      az ml online-endpoint create -n churn-endpoint -f deploy/aci-online-endpoint.yaml -w $(amlWorkspace) -g $(resourceGroup)
+  displayName: 'Deploy model to ACI/AKS'
